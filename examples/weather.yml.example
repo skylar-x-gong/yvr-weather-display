@@ -1,0 +1,52 @@
+name: YVR weather
+on:
+  workflow_dispatch:
+env:
+  DISPLAY_BUCKET: ${{ vars.DISPLAY_BUCKET }}
+permissions:
+  contents: write
+concurrency:
+  group: yvr-publish
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Verify Google Cloud and the local backup
+        id: gate
+        env:
+          YVR_GCS_READER: ${{ secrets.YVR_GCS_READER }}
+        run: |
+          test -n "$DISPLAY_BUCKET" && test -n "$YVR_GCS_READER" || exit 1
+          python3 fallback.py gate
+      - uses: actions/setup-python@v6
+        if: steps.gate.outputs.run == 'yes'
+        with:
+          python-version: '3.12'
+      - name: Install backup dependencies
+        if: steps.gate.outputs.run == 'yes'
+        run: |
+          python -m pip install "Pillow>=11,<14" "lxml>=5,<7"
+          test -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf || sudo apt-get install -y fonts-dejavu-core
+      - name: Render only when the expected ECCC chart is available
+        id: render
+        if: steps.gate.outputs.run == 'yes'
+        env:
+          YVR_GCS_READER: ${{ secrets.YVR_GCS_READER }}
+        run: python fallback.py render
+      - name: Commit verified backup only
+        if: steps.render.outputs.run == 'yes'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- kindle_yvr_weather.png version.txt
+          if ! git diff --cached --quiet; then
+            read -r epoch digest < version.txt
+            git commit -m "Update YVR analysis $(date -u -d "@$epoch" '+%Y-%m-%d %HZ')"
+            git push origin HEAD:main
+          fi
