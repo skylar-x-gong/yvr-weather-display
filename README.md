@@ -4,7 +4,7 @@ A 1072 × 1448 grayscale weather display for Vancouver International Airport. I 
 
 ![Historical example showing a surface chart of the northeast Pacific and the matching YVR observations](docs/example.png)
 
-*20 December 2026, 12 UTC. This static example was rendered from archived public data and rotated for reading. The original chart comes from Environment and Climate Change Canada (ECCC). The crop, station marker and sidebar were added by this project.*
+*Historical example · 20 December 2026 at 12:00 UTC. Surface analysis and hourly observations from Environment and Climate Change Canada (ECCC). CYVR METAR pressure via the NOAA Aviation Weather Center. The project cropped the chart, marked YVR, added the sidebar and rotated the image for reading. [Data sources and reuse terms](THIRD_PARTY_NOTICES.md).*
 
 ## Make a display image
 
@@ -61,11 +61,27 @@ During an earlier seven-day trial, the Kindle displayed all 28 cycles. The prima
 | Device sleep, wake, download and caching | [kindle/weather.sh](kindle/weather.sh) |
 | Private configuration and testing | [Implementation notes](docs/implementation.md) |
 
-## Data sources
+## Reading the display safely
 
-- [ECCC surface analysis](https://weather.gc.ca/analysis/index_e.html)
-- [ECCC hourly observations at YVR](https://weather.gc.ca/past_conditions/index_e.html?station=yvr)
-- [ECCC Datamart](https://dd.weather.gc.ca/)
-- [NOAA Aviation Weather Center](https://aviationweather.gov/data/api/)
+The timestamp under YVR is the chart's valid time. Publication, download and screen refresh can occur hours later. If a download fails, the Kindle can keep showing an older image. Check the UTC date and hour before interpreting the display.
 
-This is an independent project. The timestamp reader depends on the current chart layout. If ECCC changes the footer or the image dimensions, the renderer can stop until the layout checks are updated.
+This personal project is intended for weather observation and learning. For flight planning, navigation, emergency response or severe weather decisions, consult current official forecasts, warnings and operational services. A change to the source layout can prevent the renderer from reading a new chart.
+
+## License and data sources
+
+Copyright © 2026 Skylar Gong.
+
+The original code and documentation are available under the [MIT License](LICENSE). You may use, modify, distribute and sell the software. Include the copyright and permission notices in copies or substantial portions of the software. The software is provided without warranty.
+
+The weather chart and station observations in [the sample image](docs/example.png) retain their own source terms. See [Third-party notices](THIRD_PARTY_NOTICES.md) for attribution, modifications and guidance on sharing a rendered image.
+
+| Provider | Material used |
+| --- | --- |
+| Environment and Climate Change Canada | [Surface analyses](https://weather.gc.ca/analysis/index_e.html), [hourly airport observations](https://weather.gc.ca/past_conditions/index_e.html?station=yvr) and [Datamart station observations](https://dd.weather.gc.ca/) |
+| NOAA Aviation Weather Center | [CYVR METAR reports](https://aviationweather.gov/data/api/) for sea-level pressure |
+
+## Running your own installation
+
+The local renderer writes files on your computer. It requires no paid cloud account. The optional cloud and device components are reference implementations. This repository supplies no hosted weather feed, cloud credentials or access to the author's infrastructure.
+
+If you deploy the service, use your own accounts and credentials. You control the schedules, access permissions and storage retention, and you are responsible for any charges. Keep tokens, device files, logs and signed download links out of public repositories. See [Implementation notes](docs/implementation.md) for the configuration details.
