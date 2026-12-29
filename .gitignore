@@ -1,0 +1,34 @@
+# Credentials and private configuration
+.env*
+*.pem
+*.key
+*.p12
+*.pfx
+*.json*
+*.txt
+!requirements.txt
+secrets/
+credentials/
+private/
+yvr-private-keys/
+
+# Device state and generated output
+*.log*
+*.old
+*.csv
+*.tmp
+*.saved
+*.zip
+*.png
+!/docs/example.png
+*.gif
+test-once
+running
+
+# Local development
+.venv/
+__pycache__/
+*.py[cod]
+/.github/workflows/
+.DS_Store
+Thumbs.db
